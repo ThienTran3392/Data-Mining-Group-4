@@ -1,0 +1,231 @@
+{
+ "window_start": 1735517963,
+ "window_end": 1798589963,
+ "months": {
+  "2024-12": {
+   "start": 1735517963,
+   "end": 1735689599,
+   "cursor": "AoJ4/OC7ipQDfJ3GvgU=",
+   "bytes": 315802,
+   "rows": 798,
+   "expected": 798,
+   "done": true
+  },
+  "2025-01": {
+   "start": 1735689600,
+   "end": 1738367999,
+   "cursor": "AoJ4ktDLj5QDe9KsvwU=",
+   "bytes": 4803754,
+   "rows": 11924,
+   "expected": 11925,
+   "done": true
+  },
+  "2025-02": {
+   "start": 1738368000,
+   "end": 1740787199,
+   "cursor": "AoJw24m035QDeubpyAU=",
+   "bytes": 4614026,
+   "rows": 11172,
+   "expected": 11173,
+   "done": true
+  },
+  "2025-03": {
+   "start": 1740787200,
+   "end": 1743465599,
+   "cursor": "AoJwwNHBp5UDeKv/0AU=",
+   "bytes": 6903948,
+   "rows": 17013,
+   "expected": 17014,
+   "done": true
+  },
+  "2025-04": {
+   "start": 1743465600,
+   "end": 1746057599,
+   "cursor": "AoJ4odmp95UDevic2wU=",
+   "bytes": 3712203,
+   "rows": 9248,
+   "expected": 9250,
+   "done": true
+  },
+  "2025-05": {
+   "start": 1746057600,
+   "end": 1748735999,
+   "cursor": "AoJ4vKnJxJYDePfo4wU=",
+   "bytes": 3558780,
+   "rows": 8696,
+   "expected": 8697,
+   "done": true
+  },
+  "2025-06": {
+   "start": 1748736000,
+   "end": 1751327999,
+   "cursor": "AoJ4pJSzlJcDe42P7AU=",
+   "bytes": 9257129,
+   "rows": 21470,
+   "expected": 21474,
+   "done": true
+  },
+  "2025-07": {
+   "start": 1751328000,
+   "end": 1754006399,
+   "cursor": "AoJ45KvT4ZcDdoLM9QU=",
+   "bytes": 6000214,
+   "rows": 14594,
+   "expected": 14596,
+   "done": true
+  },
+  "2025-08": {
+   "start": 1754006400,
+   "end": 1756684799,
+   "cursor": "AoJ4joS8sZgDfti2/wU=",
+   "bytes": 4758922,
+   "rows": 11791,
+   "expected": 11792,
+   "done": true
+  },
+  "2025-09": {
+   "start": 1756684800,
+   "end": 1759276799,
+   "cursor": "AoJw1uekgZkDc7i+hwY=",
+   "bytes": 3569997,
+   "rows": 8793,
+   "expected": 8794,
+   "done": true
+  },
+  "2025-10": {
+   "start": 1759276800,
+   "end": 1761955199,
+   "cursor": "AoJ4yIPFzpkDe7SdkAY=",
+   "bytes": 2746093,
+   "rows": 6686,
+   "expected": 6687,
+   "done": true
+  },
+  "2025-11": {
+   "start": 1761955200,
+   "end": 1764547199,
+   "cursor": "AoJw+oW0npoDc5HnmQY=",
+   "bytes": 3203464,
+   "rows": 7765,
+   "expected": 7766,
+   "done": true
+  },
+  "2025-12": {
+   "start": 1764547200,
+   "end": 1767225599,
+   "cursor": "AoJ4/drN65oDcO67qQY=",
+   "bytes": 3694335,
+   "rows": 9096,
+   "expected": 9096,
+   "done": true
+  },
+  "2026-01": {
+   "start": 1767225600,
+   "end": 1769903999,
+   "cursor": "AoJwvuq2u5sDdt6nswY=",
+   "bytes": 4217172,
+   "rows": 10632,
+   "expected": 10633,
+   "done": true
+  },
+  "2026-02": {
+   "start": 1769904000,
+   "end": 1772323199,
+   "cursor": "AoJ45oGgi5wDctz2vAY=",
+   "bytes": 4050879,
+   "rows": 10373,
+   "expected": 10376,
+   "done": true
+  },
+  "2026-03": {
+   "start": 1772323200,
+   "end": 1775001599,
+   "cursor": "AoJwur2s05wDd/elxQY=",
+   "bytes": 5723189,
+   "rows": 14362,
+   "expected": 14364,
+   "done": true
+  },
+  "2026-04": {
+   "start": 1775001600,
+   "end": 1777593599,
+   "cursor": "AoJ40NSXo50DdrvYzwY=",
+   "bytes": 4755395,
+   "rows": 11993,
+   "expected": 11993,
+   "done": true
+  },
+  "2026-05": {
+   "start": 1777593600,
+   "end": 1780271999,
+   "cursor": "AoJ4lMS28J0DdMyj2AY=",
+   "bytes": 4366367,
+   "rows": 11047,
+   "expected": 11048,
+   "done": true
+  },
+  "2026-06": {
+   "start": 1780272000,
+   "end": 1782863999,
+   "cursor": "AoJwpeaewJ4DePnK4QY=",
+   "bytes": 4757000,
+   "rows": 11689,
+   "expected": 11690,
+   "done": true
+  },
+  "2026-07": {
+   "start": 1782864000,
+   "end": 1785542399,
+   "cursor": "AoJ46+a+jZ8DcrzU6gY=",
+   "bytes": 4184345,
+   "rows": 10345,
+   "expected": 10346,
+   "done": true
+  },
+  "2026-08": {
+   "start": 1785542400,
+   "end": 1788220799,
+   "cursor": "AoJwsZ6o3Z8Df8CV9AY=",
+   "bytes": 4954852,
+   "rows": 12635,
+   "expected": 12638,
+   "done": true
+  },
+  "2026-09": {
+   "start": 1788220800,
+   "end": 1790812799,
+   "cursor": "AoJ40LiRraADceWz/QY=",
+   "bytes": 5104308,
+   "rows": 13021,
+   "expected": 13022,
+   "done": true
+  },
+  "2026-10": {
+   "start": 1790812800,
+   "end": 1793491199,
+   "cursor": "AoJw/8Cx+qADcsu/hgc=",
+   "bytes": 4265161,
+   "rows": 10837,
+   "expected": 10838,
+   "done": true
+  },
+  "2026-11": {
+   "start": 1793491200,
+   "end": 1796083199,
+   "cursor": "AoJwi6OayqEDe772jwc=",
+   "bytes": 4060993,
+   "rows": 10287,
+   "expected": 10288,
+   "done": true
+  },
+  "2026-12": {
+   "start": 1796083200,
+   "end": 1798589963,
+   "cursor": "AoJwmaG6l6IDfKCgngc=",
+   "bytes": 3514263,
+   "rows": 8808,
+   "expected": 8809,
+   "done": true
+  }
+ }
+}
