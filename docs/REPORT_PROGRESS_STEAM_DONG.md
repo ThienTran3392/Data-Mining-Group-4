@@ -4,156 +4,168 @@
 **MSSV:** 074206005124  
 **Nhóm:** 4  
 **Ngày báo cáo:** 31/12/2026  
-**Phạm vi:** Steam Reviews – Team Fortress 2 và Destiny 2
+**Phạm vi báo cáo:** Steam Reviews – Team Fortress 2 và Destiny 2
 
 ---
 
 ## 1. Mục tiêu được phân công
 
-Thu thập và kiểm tra dữ liệu đánh giá người dùng trên Steam cho hai trò chơi:
+Thu thập dữ liệu đánh giá người dùng Steam cho hai trò chơi trong giai đoạn 2022-01 đến 2026-12.
 
-| Trò chơi | AppID | Mục tiêu dữ liệu thô |
+| Trò chơi | AppID | Mục tiêu review thô |
 |---|---:|---:|
-| Team Fortress 2 | 440 | 1.500 reviews |
-| Destiny 2 | 1086060 | 1.500 reviews |
-| **Tổng cộng** | | **3.000 reviews** |
+| Team Fortress 2 | 440 | 1.500 |
+| Destiny 2 | 1085660 | 1.500 |
+| **Tổng cộng** | | **3.000** |
 
-Khoảng thời gian yêu cầu: 2022–2026.
+Báo cáo này chỉ thống kê **Steam Reviews**. Steam News có cấu trúc dữ liệu riêng và không được cộng vào số lượng review.
 
-Dữ liệu cần được kiểm tra về cấu trúc, nội dung, ID trùng lặp, thời gian và khả năng sử dụng cho các bước phân tích tiếp theo.
+## 2. Thiết lập môi trường và kiểm tra crawler
 
-## 2. Công việc đã thực hiện
+- Sử dụng Python trong môi trường ảo `.venv` trên macOS.
+- Khắc phục lỗi phân giải tên miền `steamcommunity.com` bằng cách kiểm tra `nslookup` và `socket.gethostbyname()` rồi điều chỉnh DNS mạng.
+- Kiểm tra source `src/crawlers/steam_reviews_crawler.py`, gồm các hàm phân tích review, phân trang, loại trùng, giới hạn số mẫu và lưu checkpoint.
+- Crawler sử dụng các bộ lọc `toprated`, `trendyear`, `trendsixmonths`, `trendthreemonths` và `mostrecent`.
+- Crawler kiểm tra khoảng ngày từ 2022-01 đến 2026-12, giới hạn số mẫu theo tháng và loại trùng theo ID/hash nội dung trong cùng phiên chạy.
 
-### 2.1. Thiết lập môi trường
+### Hạn chế kỹ thuật ghi nhận
 
-- Sử dụng Python trong môi trường ảo `.venv`.
-- Kiểm tra lỗi phân giải tên miền `steamcommunity.com`.
-- Sử dụng `nslookup` và Python `socket.gethostbyname()` để kiểm tra DNS.
-- Điều chỉnh DNS mạng để khắc phục lỗi kết nối trong quá trình chạy thử crawler.
-- Tạo `.gitignore` để loại trừ môi trường ảo, file cache Python, biến môi trường và thư mục checkpoint.
+1. Checkpoint được ghi trong quá trình crawl nhưng checkpoint cũ bị xóa khi bắt đầu chạy lại; hiện chưa có cơ chế resume từ checkpoint.
+2. `--targets` là số lượng mục tiêu, không bảo đảm crawler luôn thu đủ số mẫu.
+3. `monthly_cap` là giới hạn tối đa mỗi tháng, không bảo đảm mọi tháng có số mẫu bằng nhau.
+4. Các bộ lọc Steam có thể trả về những review trùng nhau; crawler loại trùng trong phiên chạy, nhưng cần kiểm tra tiếp khi gộp dữ liệu từ nhiều lần chạy.
+5. `author_hash` có thể dùng URL review làm giá trị thay thế nếu không lấy được thông tin tác giả từ card.
+6. Với chuỗi ngày không có năm, hàm phân tích ngày có thể tự gán năm hiện tại hoặc năm trước. Cần kiểm tra các trường hợp này khi đánh giá chất lượng thời gian.
 
-### 2.2. Kiểm tra crawler
+## 3. Kết quả thu thập Steam Reviews
 
-Đã đọc và kiểm tra logic trong:
+### 3.1. Tổng số mẫu
 
-`src/crawlers/steam_reviews_crawler.py`
+| Trò chơi | AppID | Mục tiêu | Thực tế | Còn thiếu | Trạng thái |
+|---|---:|---:|---:|---:|---|
+| Team Fortress 2 | 440 | 1.500 | 1.204 | 296 | Chưa đạt |
+| Destiny 2 | 1085660 | 1.500 | 1.500 | 0 | Đạt số lượng |
+| **Tổng** | | **3.000** | **2.704** | **296** | **Chưa hoàn thành** |
 
-Các nội dung đã xem xét:
+Tổng tiến độ số lượng hiện tại là **2.704/3.000 review (90,13%)**. Phần còn thiếu 296 review thuộc Team Fortress 2.
 
-- Hàm `crawl_one_game()`.
-- Cách sử dụng bộ lọc review.
-- Cách loại bỏ ID trùng lặp.
-- Giới hạn số lượng review.
-- Giới hạn số mẫu theo tháng.
-- Cách ghi checkpoint trong quá trình thu thập.
+### 3.2. File dữ liệu đã tạo
 
-**Vấn đề kỹ thuật ghi nhận:**
+| File | Nội dung | Số dòng | Dung lượng tại lần kiểm tra |
+|---|---|---:|---:|
+| `data/raw/steam/steam_440_dong_p1.parquet` | Team Fortress 2 Reviews | 1.204 | Khoảng 403 KB |
+| `data/raw/steam/steam_1085660_dong_p1.parquet` | Destiny 2 Reviews | 1.500 | Khoảng 858 KB |
+| `data/raw/steam/pilot_440_dong.parquet` | Dữ liệu pilot TF2, tách riêng | 20 | Khoảng 17 KB |
 
-1. Checkpoint được ghi trong quá trình crawl nhưng file checkpoint cũ bị xóa khi bắt đầu chạy lại. Hiện chưa có cơ chế resume từ checkpoint.
-2. Giới hạn số review mỗi tháng không bảo đảm tất cả các tháng đều có dữ liệu.
-3. Cần kiểm tra thêm tính đại diện của dữ liệu khi sử dụng nhiều bộ lọc Steam.
-4. Cần tiếp tục kiểm tra độ chính xác của trường thời gian đối với các review có định dạng ngày không đầy đủ.
+File pilot chỉ phục vụ kiểm thử crawler, không cộng vào tổng 2.704 review chính thức ở bảng trên.
 
-### 2.3. Chạy thử Team Fortress 2
+### 3.3. Kiểm tra AppID và độ phủ tháng
 
-Đã chạy thử crawler với cấu hình:
+Đã dùng Python/Pandas để đọc hai file Parquet và thống kê số dòng, AppID, số tháng có dữ liệu.
 
-| Tham số | Giá trị |
-|---|---|
-| AppID | 440 |
-| Mục tiêu | 20 reviews |
-| Khoảng thời gian | 2022-01 đến 2026-12 |
-| Số từ tối thiểu | 5 |
-| Giới hạn mỗi tháng | 5 |
-| Bộ lọc thực tế đã chạy | `toprated` |
+| Tiêu chí | Team Fortress 2 | Destiny 2 |
+|---|---:|---:|
+| Số dòng | 1.204 | 1.500 |
+| AppID trong dữ liệu | 440 | 1085660 |
+| Số tháng có dữ liệu | 60 | 60 |
+| Khoảng thời gian kiểm tra | 2022-01 đến 2026-12 | 2022-01 đến 2026-12 |
 
-**Kết quả chạy thử:**
+Kết quả xác nhận cả hai file có dữ liệu trải trên 60 tháng trong phạm vi 2022-01 đến 2026-12. Độ phủ tháng không đồng nghĩa với phân bố số lượng cân bằng.
 
-- Thu thập được 20/20 reviews.
-- Dữ liệu được lưu tại `data/raw/steam/pilot_440_dong.parquet`.
-- Số trang đã xử lý: 7.
-- Số tháng có dữ liệu: 17.
-- Số dòng: 20.
-- Số cột: 11.
+## 4. Phân bố thời gian của Team Fortress 2
 
-Lưu ý: Vì crawler đạt mục tiêu 20 review ngay trong bộ lọc `toprated`, các bộ lọc tiếp theo chưa được thực hiện trong lần chạy thử này.
+### 4.1. Theo năm
 
-## 3. Kiểm tra chất lượng dữ liệu pilot
+| Năm | Số review | Tỷ trọng xấp xỉ |
+|---|---:|---:|
+| 2022 | 85 | 7,1% |
+| 2023 | 85 | 7,1% |
+| 2024 | 174 | 14,5% |
+| 2025 | 104 | 8,6% |
+| 2026 | 756 | 62,8% |
+| **Tổng** | **1.204** | **100%** |
 
-### 3.1. Cấu trúc dữ liệu
+### 4.2. Nhận xét
 
-File pilot có 11 cột:
+- Dữ liệu Team Fortress 2 có bản ghi trong cả 60 tháng của giai đoạn khảo sát.
+- Số lượng review tập trung nhiều ở năm 2026: 756/1.204 mẫu.
+- Một số tháng đã chạm giới hạn 75 mẫu, gồm 2024-06 và các tháng 2026-06 đến 2026-12.
+- Các tháng còn lại có số lượng thấp hơn; tuy nhiên điều đó không bảo đảm Steam còn cung cấp đủ review hợp lệ để bổ sung.
+- Phân bố hiện tại có độ lệch thời gian đáng kể. Khi phân tích xu hướng theo năm/tháng, cần nêu rõ hạn chế này và không diễn giải số lượng thu thập như mức độ phổ biến thực tế của review trên toàn bộ Steam.
+
+## 5. Phương pháp và điều kiện lọc dữ liệu
+
+Crawler đang sử dụng các điều kiện chính:
+
+- Khoảng thời gian: `2022-01` đến `2026-12`.
+- Ngôn ngữ lọc: English.
+- Nội dung review tối thiểu: 5 từ, đồng thời áp dụng các điều kiện kiểm tra nội dung trong hàm `is_valid_text()`.
+- Giới hạn mẫu theo tháng trong lần chạy: 75.
+- Các bộ lọc duyệt Steam: `toprated`, `trendyear`, `trendsixmonths`, `trendthreemonths`, `mostrecent`.
+- Loại trùng trong phiên crawl theo `record_id` và hash của nội dung đã chuẩn hóa.
+
+Các bộ lọc trên là cách Steam sắp xếp/duyệt review; không phải mỗi bộ lọc tương ứng với một khoảng thời gian dữ liệu riêng. Khoảng thời gian thực tế vẫn được kiểm tra bằng điều kiện `start` và `end` trong crawler.
+
+## 6. Kiểm tra cấu trúc và chất lượng dữ liệu
+
+Crawler xuất dữ liệu theo schema 11 cột:
 
 `record_id`, `source`, `subsource`, `app_id`, `game_name`, `author_hash`, `created_at_utc`, `text_raw`, `raw_rating`, `playtime_hours`, `url`.
 
-### 3.2. Kết quả kiểm tra
+Đã kiểm tra bằng Pandas:
 
-| Tiêu chí | Kết quả |
-|---|---:|
-| Tổng số dòng | 20 |
-| Tổng số cột | 11 |
-| ID trùng lặp | 0 |
-| Review thiếu nội dung | 0 |
-| Số tháng có dữ liệu | 17 |
+- Số dòng và AppID của từng file.
+- Số tháng có dữ liệu trong mỗi file.
+- Phân bố review theo năm và tháng của Team Fortress 2.
 
-### 3.3. Phân bố review theo năm
+**Phạm vi kiểm chứng hiện tại:** các kết quả trên xác nhận số lượng, AppID và độ phủ tháng. Chưa nên tuyên bố toàn bộ dữ liệu đã vượt qua mọi kiểm tra chất lượng như tính duy nhất của tác giả, độ chính xác tuyệt đối của ngày UTC, tính đại diện hoặc nghiệm thu cuối cùng.
 
-| Năm | Số review |
-|---|---:|
-| 2022 | 4 |
-| 2023 | 6 |
-| 2024 | 8 |
-| 2025 | 2 |
-| 2026 | 0 |
-| **Tổng** | **20** |
+## 7. Trạng thái công việc
 
-Kết quả cho thấy dữ liệu pilot chưa có review năm 2026 và phân bố giữa các năm chưa đồng đều.
+| Hạng mục | Trạng thái | Ghi chú |
+|---|---|---|
+| Thiết lập môi trường Python | Đã thực hiện | Dùng `.venv` |
+| Khắc phục lỗi DNS | Đã thực hiện | Đã kiểm tra phân giải tên miền |
+| Kiểm tra logic crawler | Đã thực hiện bước đầu | Đã đọc các phần chính của source |
+| Pilot Team Fortress 2 | Hoàn thành | 20 mẫu, lưu file riêng |
+| Thu thập Team Fortress 2 | Chưa đạt quota | 1.204/1.500, còn thiếu 296 |
+| Thu thập Destiny 2 | Đạt số lượng | 1.500/1.500 |
+| Độ phủ tháng của hai game | Đạt về số tháng có dữ liệu | Mỗi game có dữ liệu trong 60 tháng |
+| Đánh giá phân bố thời gian TF2 | Đã thực hiện bước đầu | Dữ liệu tập trung ở năm 2026 |
+| Steam News | Chưa thực hiện trong phạm vi báo cáo này | Không cộng vào số lượng Reviews |
+| Kiểm tra chất lượng toàn diện | Chưa hoàn thành | Cần kiểm tra sâu hơn trước nghiệm thu |
+| AI Prompting Log cá nhân | Đã cập nhật | Ghi lại các phiên hỗ trợ và kiểm chứng |
+| Báo cáo tiến độ | Đã cập nhật | Phản ánh số liệu thực tế ngày 31/12/2026 |
 
-Đây là dữ liệu kiểm thử ban đầu, chưa đủ để kết luận crawler có thể đáp ứng yêu cầu độ phủ thời gian của toàn bộ dự án.
+## 8. File và Git
 
-## 4. Những vấn đề cần tiếp tục xử lý
+Các file liên quan trực tiếp:
 
-| STT | Vấn đề | Hướng xử lý |
-|---:|---|---|
-| 1 | Chưa đạt số lượng review chính thức | Tiếp tục thu thập theo quota được giao |
-| 2 | Chưa có dữ liệu Destiny 2 | Chạy thử và kiểm tra riêng AppID 1086060 |
-| 3 | Độ phủ thời gian chưa đồng đều | Thử nghiệm bộ lọc và phương pháp lấy mẫu theo tháng |
-| 4 | Chưa có cơ chế resume checkpoint | Cần điều chỉnh logic đọc và tiếp tục từ checkpoint |
-| 5 | Chưa kiểm tra đầy đủ các trường dữ liệu | Kiểm tra hash tác giả, thời gian UTC, playtime và schema |
-| 6 | Chưa có dữ liệu Steam News | Xác nhận phạm vi và yêu cầu schema với nhóm trước khi triển khai |
+- `src/crawlers/steam_reviews_crawler.py` — crawler được kiểm tra và sử dụng; không chỉnh sửa trong đợt cập nhật báo cáo này.
+- `data/raw/steam/pilot_440_dong.parquet` — dữ liệu pilot 20 mẫu.
+- `data/raw/steam/steam_440_dong_p1.parquet` — 1.204 review Team Fortress 2.
+- `data/raw/steam/steam_1085660_dong_p1.parquet` — 1.500 review Destiny 2.
+- `docs/ai_prompting_logs/AI_prompting_log_074206005124_NguyenHoangHaiDong.md` — nhật ký prompting cá nhân.
+- `docs/REPORT_PROGRESS_STEAM_DONG.md` — báo cáo tiến độ này.
 
-**Lưu ý về lấy mẫu:** Không nên xem việc đạt đủ số lượng review là bằng chứng dữ liệu đã đại diện cho toàn bộ giai đoạn 2022–2026. Cần đánh giá thêm phân bố theo tháng, năm và bộ lọc thu thập.
+Tại thời điểm kiểm tra Git gần nhất:
 
-## 5. Trạng thái công việc tại ngày 31/12/2026
+- Nhánh hiện tại: `Viet`.
+- Nhánh `Viet` đồng bộ với `origin/Viet` trước khi thêm hai file Parquet Reviews mới.
+- Hai file `steam_440_dong_p1.parquet` và `steam_1085660_dong_p1.parquet` đang ở trạng thái untracked.
+- Chưa thực hiện commit/push hai file Parquet mới và bản cập nhật báo cáo trong lần cập nhật này.
 
-| Hạng mục | Trạng thái |
-|---|---|
-| Thiết lập môi trường Python | Đã thực hiện |
-| Khắc phục lỗi DNS | Đã thực hiện |
-| Kiểm tra crawler | Đã thực hiện bước đầu |
-| Pilot Team Fortress 2 | Đã thu thập 20 reviews |
-| Kiểm tra dữ liệu pilot | Đã thực hiện bước đầu |
-| Thu thập chính thức Team Fortress 2 | Chưa hoàn thành |
-| Pilot Destiny 2 | Chưa thực hiện |
-| Thu thập chính thức Destiny 2 | Chưa thực hiện |
-| Steam News | Chưa thực hiện |
-| Kiểm tra dữ liệu cuối cùng | Chưa hoàn thành |
-| AI Prompting Log cá nhân | Đã tạo và cập nhật |
-| Báo cáo tiến độ | Đang hoàn thiện |
+## 9. Công việc tiếp theo
 
-## 6. File liên quan
+1. Bổ sung 296 review còn thiếu cho Team Fortress 2 theo cách không ghi đè file 1.204 mẫu hiện tại.
+2. Trước khi bổ sung, kiểm tra và loại trùng với dữ liệu đã có; không chạy lại crawler theo cách ghi đè file hiện tại.
+3. Xem xét cải thiện phân bố thời gian, đặc biệt tỷ trọng mẫu năm 2026 đang cao.
+4. Kiểm tra sâu schema, dữ liệu thiếu, ID trùng, nội dung trùng, timestamp và `author_hash`.
+5. Xác nhận với nhóm về phạm vi Steam News và schema riêng trước khi thu thập hoặc gộp dữ liệu.
+6. Commit/push các file thuộc phạm vi cá nhân lên nhánh `Viet` và thông báo nhóm trưởng/reviewer để kiểm tra.
 
-- `src/crawlers/steam_reviews_crawler.py`
-- `data/raw/steam/pilot_440_dong.parquet`
-- `.gitignore`
-- `docs/ai_prompting_logs/AI_prompting_log_074206005124_NguyenHoangHaiDong.md`
+## 10. Kết luận
 
-## 7. Kết luận
+Tính đến ngày 31/12/2026, đã thu thập được **2.704 Steam Reviews** cho hai trò chơi: 1.204 review Team Fortress 2 và 1.500 review Destiny 2. Cả hai file đều có dữ liệu trong 60 tháng từ 2022-01 đến 2026-12.
 
-Tính đến ngày 31/12/2026, đã thiết lập được môi trường thu thập, khắc phục lỗi kết nối DNS, kiểm tra logic crawler và hoàn thành lần chạy thử đầu tiên cho Team Fortress 2 với 20 reviews.
-
-Dữ liệu pilot có cấu trúc 11 cột, không phát hiện ID trùng lặp và không có review thiếu nội dung trong lần kiểm tra ban đầu.
-
-Tuy nhiên, công việc chưa hoàn thành quota 3.000 reviews được phân công. Destiny 2 chưa có dữ liệu pilot, Steam News chưa được thu thập và độ phủ thời gian của dữ liệu Team Fortress 2 cần tiếp tục cải thiện.
-
-Vì vậy, kết quả hiện tại chỉ được xem là **giai đoạn kiểm thử crawler và kiểm tra dữ liệu ban đầu**, chưa phải dữ liệu chính thức đã nghiệm thu.
+Chỉ tiêu tổng 3.000 review **chưa hoàn thành**, còn thiếu 296 review Team Fortress 2. Ngoài ra, phân bố thời gian của TF2 chưa cân đối do năm 2026 chiếm khoảng 62,8% tổng số mẫu. Vì vậy, dữ liệu hiện tại là kết quả thu thập đang thực hiện, chưa được xem là dữ liệu đã nghiệm thu cuối cùng.
