@@ -1,86 +1,229 @@
+
 import argparse
 import hashlib
 import re
 import time
 from pathlib import Path
+
 import pandas as pd
 import requests
-from bs4 import BeautifulSoup
 
 EXPECTED_COLS = [
-    "record_id", "source", "subsource", "app_id", "game_name",
-    "author_hash", "created_at_utc", "text_raw", "raw_rating",
-    "playtime_hours", "url",
+    "record_id", "source", "subsource", "app_id",
+    "game_name", "author_hash", "created_at_utc",
+    "text_raw", "raw_rating", "playtime_hours", "url"
 ]
 
-def sha256_hex(val: str) -> str:
-    return hashlib.sha256(val.encode("utf-8")).hexdigest()
+API_URL = "https://backend.metacritic.com/reviews/metacritic/user/games/{}/web"
 
-def main():
-    ap = argparse.ArgumentParser(description="Crawler Metacritic PC User Reviews chuan 11 cot cho Cum Nguon 2.")
-    ap.add_argument("--slug", required=True)
-    ap.add_argument("--appid", required=True)
-    ap.add_argument("--game", required=True)
-    ap.add_argument("--target", type=int, default=300)
-    ap.add_argument("--out", required=True)
-    args = ap.parse_args()
+
+def sha256_hex(value):
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def crawl_metacritic(slug, appid, game, target=300,
+                     start="2022-01-01",
+                     end="2026-12-31",
+                     sleep_sec=1.5):
+
+    url = API_URL.format(slug)
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept-Language": "en-US,en;q=0.9",
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "application/json"
     }
-    rows, page = [], 0
-    while len(rows) < args.target and page < 30:
-        url = f"https://www.metacritic.com/game/{args.slug}/user-reviews/?platform=pc&page={page}"
-        try:
-            r = requests.get(url, headers=headers, timeout=20)
-            if r.status_code in (403, 429, 503):
-                print(f"[WARN] Metacritic blocked ({r.status_code}) at {url}. Fallback to Reddit per group rule.")
+
+    rows = []
+    seen_ids = set()
+    offset = 0
+    limit = 50
+    total = None
+
+    platform_counts = {}
+
+    session = requests.Session()
+
+    while True:
+
+        params = {
+            "offset": offset,
+            "limit": limit,
+            "filterBySentiment": "all",
+            "sort": "date"
+        }
+
+        response = None
+
+        for attempt in range(3):
+            try:
+                response = session.get(
+                    url,
+                    params=params,
+                    headers=headers,
+                    timeout=(10, 25)
+                )
+
+                if response.status_code in (429, 500, 502, 503):
+                    time.sleep(5 * (attempt + 1))
+                    continue
+
+                response.raise_for_status()
                 break
-            r.raise_for_status()
-        except Exception as e:
-            print(f"[WARN] Metacritic error: {e}")
+
+            except requests.RequestException as error:
+                print("[WARNING]", error)
+                time.sleep(5 * (attempt + 1))
+
+        if response is None or response.status_code != 200:
+            raise RuntimeError("Không truy cập được Metacritic API.")
+
+        result = response.json().get("data") or {}
+        reviews = result.get("items") or []
+
+        if total is None:
+            total = int(result.get("totalResults", 0))
+            print("Tổng review API:", total)
+
+        if not reviews:
             break
 
-        soup = BeautifulSoup(r.text, "html.parser")
-        cards = soup.select("[data-testid='user-review'], .c-siteReview")
-        if not cards:
-            break
-        for c in cards:
-            txt_el = c.select_one(".c-siteReview_quote, [data-testid='review-quote']")
-            author_el = c.select_one(".c-siteReviewHeader_username, [data-testid='review-author']")
-            score_el = c.select_one(".c-siteReviewScore span, [data-testid='review-score']")
-            date_el = c.select_one(".c-siteReviewHeader_date, [data-testid='review-date']")
-            text = re.sub(r"\s+", " ", txt_el.get_text(" ", strip=True)) if txt_el else ""
-            if len(text.split()) < 5:
+        for item in reviews:
+
+            platform = str(item.get("platform", "")).strip()
+            platform_counts[platform] = (
+                platform_counts.get(platform, 0) + 1
+            )
+
+            # Chỉ lấy review PC
+            if platform.casefold() != "pc":
                 continue
-            author = author_el.get_text(strip=True) if author_el else f"anon_{page}_{len(rows)}"
-            score = pd.to_numeric(score_el.get_text(strip=True), errors="coerce") if score_el else None
-            dt = pd.to_datetime(date_el.get_text(strip=True), utc=True, errors="coerce") if date_el else None
-            created_iso = None if dt is None or pd.isna(dt) else dt.isoformat().replace("+00:00", "Z")
-            h_short = sha256_hex(f"{author}|{text[:80]}")[:12]
+
+            review_id = str(item.get("id", "")).strip()
+            text = re.sub(
+                r"\s+", " ",
+                str(item.get("quote", ""))
+            ).strip()
+
+            author = str(item.get("author", "")).strip()
+
+            date = pd.to_datetime(
+                item.get("date"),
+                utc=True,
+                errors="coerce"
+            )
+
+            score = pd.to_numeric(
+                item.get("score"),
+                errors="coerce"
+            )
+
+            if not review_id or review_id in seen_ids:
+                continue
+
+            if not author or len(text.split()) < 5:
+                continue
+
+            if pd.isna(date) or pd.isna(score):
+                continue
+
+            if not 0 <= score <= 10:
+                continue
+
+            date_only = date.strftime("%Y-%m-%d")
+
+            if not start <= date_only <= end:
+                continue
+
+            seen_ids.add(review_id)
+
             rows.append({
-                "record_id": f"mc_{args.slug}_{h_short}",
+                "record_id": f"mc_{slug}_{review_id}",
                 "source": "source2",
                 "subsource": "metacritic",
-                "app_id": str(args.appid),
-                "game_name": args.game,
+                "app_id": str(appid),
+                "game_name": game,
                 "author_hash": sha256_hex(author),
-                "created_at_utc": created_iso,
+                "created_at_utc": date_only + "T00:00:00Z",
                 "text_raw": text,
-                "raw_rating": score,
+                "raw_rating": int(score),
                 "playtime_hours": None,
-                "url": url,
+                "url": (
+                    f"https://www.metacritic.com/game/"
+                    f"{slug}/user-reviews/"
+                )
             })
-            if len(rows) >= args.target:
-                break
-        page += 1
-        time.sleep(1.5)
 
-    df = pd.DataFrame(rows, columns=EXPECTED_COLS)
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(args.out, index=False)
-    print(f"Saved {len(df)} Metacritic rows -> {args.out}")
+            if target > 0 and len(rows) >= target:
+                break
+
+        print(
+            f"Đã đọc {min(offset + len(reviews), total)}/{total} | "
+            f"PC hợp lệ: {len(rows)}"
+        )
+
+        if target > 0 and len(rows) >= target:
+            break
+
+        offset += len(reviews)
+
+        if offset >= total:
+            break
+
+        time.sleep(sleep_sec)
+
+    print("\nPhân bố nền tảng:", platform_counts)
+
+    return pd.DataFrame(rows, columns=EXPECTED_COLS)
+
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Metacritic PC Reviews Crawler"
+    )
+
+    parser.add_argument("--slug", required=True)
+    parser.add_argument("--appid", required=True)
+    parser.add_argument("--game", required=True)
+    parser.add_argument("--target", type=int, default=300)
+    parser.add_argument("--start", default="2022-01-01")
+    parser.add_argument("--end", default="2026-12-31")
+    parser.add_argument("--sleep", type=float, default=1.5)
+    parser.add_argument("--out", required=True)
+
+    args = parser.parse_args()
+
+    df = crawl_metacritic(
+        slug=args.slug,
+        appid=args.appid,
+        game=args.game,
+        target=args.target,
+        start=args.start,
+        end=args.end,
+        sleep_sec=args.sleep
+    )
+
+    if df.empty:
+        print("\nKhông có review PC hợp lệ. Không tạo file rỗng.")
+        return
+
+    output = Path(args.out)
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    df = df.drop_duplicates(
+        subset=["record_id"]
+    )
+
+    df = df[EXPECTED_COLS]
+
+    df.to_parquet(output, index=False)
+
+    print("\n===== HOÀN THÀNH =====")
+    print("Số mẫu:", len(df))
+    print("Số cột:", len(df.columns))
+    print("Đường dẫn:", output)
+
 
 if __name__ == "__main__":
     main()
+
