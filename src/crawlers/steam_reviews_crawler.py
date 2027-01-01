@@ -251,13 +251,38 @@ def crawl_one_game(
     ckpt_dir: Path,
 ) -> list[dict]:
     game_name = APP_ID_TO_NAME.get(appid, f"AppID_{appid}")
-    ckpt_path = ckpt_dir / f"steam_hc_{appid}_ckpt.jsonl"
-    if ckpt_path.exists():
-        ckpt_path.unlink()
-
+ckpt_path = ckpt_dir / f"steam_hc_{appid}_ckpt.jsonl"
     rows, seen_ids, seen_text_hashes = [], set(), set()
     month_counts: Counter = Counter()
     year_counts: Counter = Counter()
+
+    if ckpt_path.exists():
+        with ckpt_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                rid = str(rec.get("record_id", ""))
+                ym = str(rec.get("created_at_utc", ""))[:7]
+                if not rid or rid in seen_ids or ym < start_ym or ym > end_ym:
+                    continue
+                if monthly_cap > 0 and month_counts[ym] >= monthly_cap:
+                    continue
+                t_hash = sha256_hex(normalize_for_hash(str(rec.get("text_raw") or "")))
+                if t_hash in seen_text_hashes:
+                    continue
+                rows.append(rec)
+                seen_ids.add(rid)
+                seen_text_hashes.add(t_hash)
+                month_counts[ym] += 1
+                year_counts[ym[:4]] += 1
+                if len(rows) >= target:
+                    break
+        print(f"  [Resume] Đã nạp lại {len(rows)} mẫu từ checkpoint {ckpt_path}")
 
     print(f"[Bắt đầu] {game_name} ({appid}) | mục tiêu={target} | trần/tháng={monthly_cap} | {start_ym}..{end_ym}")
 
