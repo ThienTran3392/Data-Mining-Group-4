@@ -251,7 +251,7 @@ def crawl_one_game(
     ckpt_dir: Path,
 ) -> list[dict]:
     game_name = APP_ID_TO_NAME.get(appid, f"AppID_{appid}")
-ckpt_path = ckpt_dir / f"steam_hc_{appid}_ckpt.jsonl"
+    ckpt_path = ckpt_dir / f"steam_hc_{appid}_ckpt.jsonl"
     rows, seen_ids, seen_text_hashes = [], set(), set()
     month_counts: Counter = Counter()
     year_counts: Counter = Counter()
@@ -268,11 +268,14 @@ ckpt_path = ckpt_dir / f"steam_hc_{appid}_ckpt.jsonl"
                     continue
                 rid = str(rec.get("record_id", ""))
                 ym = str(rec.get("created_at_utc", ""))[:7]
+                text_raw = str(rec.get("text_raw") or "")
                 if not rid or rid in seen_ids or ym < start_ym or ym > end_ym:
+                    continue
+                if not is_valid_text(text_raw, min_words=min_words):
                     continue
                 if monthly_cap > 0 and month_counts[ym] >= monthly_cap:
                     continue
-                t_hash = sha256_hex(normalize_for_hash(str(rec.get("text_raw") or "")))
+                t_hash = sha256_hex(normalize_for_hash(text_raw))
                 if t_hash in seen_text_hashes:
                     continue
                 rows.append(rec)
