@@ -1,0 +1,16 @@
+﻿# AI Prompting Log — Trương Tuấn Việt
+
+- **Họ và tên:** Trương Tuấn Việt
+- **MSSV:** <Điền MSSV đúng 12 chữ số>
+- **Chuyên ngành:** Network Computer
+- **Vai trò:** Trưởng cụm Nguồn 1 (`Steam Reviews` + `ISteamNews API`)
+- **Công cụ AI sử dụng:** Gemini
+- **Bảo mật:** Không sử dụng và không lưu API key/token cá nhân.
+
+| STT | Ngày | Mục đích | Prompt đã gửi cho AI | Tóm tắt đầu ra của AI | Kiểm chứng & Chỉnh sửa của con người |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| 1 | 30/12/2026 | Hiểu yêu cầu đề tài & dựng khung code | Gửi ảnh hướng dẫn/phân công + danh sách file `.zip`, nhờ giải thích các thuật ngữ Data Mining cho người mới và tạo bộ khung crawler Steam. | Giải thích các khái niệm (crawl, parquet, UTC, SHA-256, `verify_my_file.py`), phân tách 4 món cá nhân và vai trò Cụm trưởng 1. | Đối chiếu lại với `PHAN_CONG_CAO_DU_LIEU.md` và `AGENTS.md` để chốt 2 game được giao: CS2 (`730`) và Apex Legends (`1172470`); phát hiện MSSV trong tài liệu bị thiếu 1 chữ số (`07926003731`). |
+| 2 | 30/12/2026 | Viết code Steam chuẩn 11 cột & check chéo Cụm 2 | Gửi `reddit_crawler.py`, `metacritic_crawler.py`, `AGENTS.md`, `KE_HOACH_PHAN_CONG_CHITIET.md`, `PHAN_CONG_CAO_DU_LIEU.md` để viết script khớp schema 11 cột. | Xuất 4 file: `steam_reviews_crawler.py`, `steam_news_crawler.py`, `merge_steam_cum1.py`, `verify_my_file.py` đúng chuẩn CLI `--appids/--targets/--monthly-cap/--out`. | Kiểm tra chéo code của Lê Đình Tuấn và ghi nhận 4 lỗi cần sửa (script bọc, thiếu trần theo tháng, chưa lọc `[removed]` trong `selftext`, lỗi `created_at_utc = None`). |
+| 3 | 30/12/2026 | Cài môi trường, xử lý lỗi mạng & cào Steam News | Gửi ảnh lỗi Visual Studio (`Clone`, `No interpreters`, `[Errno 2]`, `[WinError 10061]`, lỗi JSON rỗng sau khi bật `1.1.1.1`). | Hướng dẫn mở thư mục đúng, cài/trỏ Python 3.15, chạy lệnh kiểm tra HTTP không tự chuyển hướng. | Tự kiểm tra thực tế phát hiện `ISteamNews` trả `200` (chạy thành công `news_730_1172470_viet.parquet`: 560 CS2 + 983 Apex = 1.543 tin), còn `/appreviews/` bị Steam chuyển hướng `302` về trang chủ. |
+| 4 | 30–31/12/2026 | Đổi endpoint review & chạy Google Colab | Kiểm tra cả trên Google Colab vẫn bị `302` nên nhờ viết script dò 7 endpoint Steam và đổi sang đường dẫn trả `200`. | Tìm được `steamcommunity.com/app/<id>/homecontent/` trả `200`; viết lại `steam_reviews_crawler.py` bóc HTML giữ nguyên 11 cột và bổ sung bộ lọc để bù đủ 2.000 CS2. | Chạy lần 1 được 3.137 dòng (Apex 1.600, CS2 1.537 do chạm trần `75/tháng` năm 2026). Chạy bù bằng `funny`, `toprated`, `trendyear` lên đủ `3.600` dòng; sửa lỗi file cũ `unrecognized arguments: 1172470 1600`, tải file về máy (rút kinh nghiệm mất file tạm qua đêm trên Colab). |
+| 5 | 31/12/2026 | Kiểm định cuối trên máy cục bộ | Chạy lại `verify_my_file.py` trong Developer PowerShell tại thư mục gốc repo. | Hướng dẫn `cd` vào đúng thư mục dự án rồi chạy kiểm tra. | Xác nhận in ra `OK | data/raw/steam/FINAL_steam_730_1172470_viet.parquet | 3,600 dòng | Game: {'730': 2000, '1172470': 1600}`; lưu ảnh màn hình làm bằng chứng. |

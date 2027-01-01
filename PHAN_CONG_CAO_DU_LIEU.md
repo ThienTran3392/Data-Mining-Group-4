@@ -56,7 +56,7 @@
 
 | STT | Thành viên | MSSV | Chỉ tiêu Thô | Đã Cào (Thô) | Mẫu Sạch | T3 (29/12) | T4 (30/12) | T5 (31/12) | T6 (01/01) | T7 (02/01) | AI Log | Điểm (/10) | Nhận xét Leader |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| 1 | **Trương Tuấn Việt** | `07926003731` | 3.600 | 0 | 0 | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | — | |
+| 1 | **Trương Tuấn Việt** | `07926003731` | 3.600 | 3.600 | 3.600 | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | — | |
 | 2 | **Phạm Quốc Bảo** | `038206013299` | 3.100 | 0 | 0 | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | — | |
 | 3 | **Nguyễn Hoàng Hải Đông** | `074206005124` | 3.000 | 0 | 0 | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | — | |
 | 4 | **Trần Ngọc Thiện** | `072206002792` | 2.800 | 0 | 0 | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | — | |
@@ -157,12 +157,12 @@ python src/crawlers/steam_reviews_crawler.py --appids 730 1172470 --targets 2000
 python src/crawlers/steam_news_crawler.py --appids 730 1172470 --out data/raw/steam/news_730_1172470_viet.parquet
 ```
 
-- [ ] **T3 29/12 (`C1-02`, hạn 23:00):** Viết & đẩy `steam_reviews_crawler.py` + `steam_news_crawler.py` (cursor pagination, lọc 2022–2026, retry rate-limit, auto-save checkpoint) kèm hướng dẫn chạy 1 lệnh; test 100 reviews CS2 (`730`).
-- [ ] **T4 30/12 (`C2-01`, hạn 22:00):** Đạt ≥ **1.800** mẫu → `data/raw/steam/steam_730_1172470_viet_p1.parquet`.
-- [ ] **T5 31/12 (`C3-01`, hạn 18:00):** Đạt ≥ **3.060** mẫu → `data/raw/steam/steam_730_1172470_viet_p2.parquet`; hỗ trợ Bảo/Đông/Thiện nếu gặp lỗi cursor/rate-limit.
-- [ ] **T6 01/01 (`C4-01`, hạn 21:00):** Đạt 100% ≥ **3.600** mẫu + Steam News → `data/raw/steam/FINAL_steam_730_1172470_viet.parquet`.
+- [x] **T3 29/12 (`C1-02`, hạn 23:00):** Viết & đẩy `steam_reviews_crawler.py` + `steam_news_crawler.py` (cursor pagination, lọc 2022–2026, retry rate-limit, auto-save checkpoint) kèm hướng dẫn chạy 1 lệnh; test 100 reviews CS2 (`730`).
+- [x] **T4 30/12 (`C2-01`, hạn 22:00):** Đạt ≥ **1.800** mẫu → `data/raw/steam/steam_730_1172470_viet_p1.parquet`.
+- [x] **T5 31/12 (`C3-01`, hạn 18:00):** Đạt ≥ **3.060** mẫu → `data/raw/steam/steam_730_1172470_viet_p2.parquet`; hỗ trợ Bảo/Đông/Thiện nếu gặp lỗi cursor/rate-limit.
+- [x] **T6 01/01 (`C4-01`, hạn 21:00):** Đạt 100% ≥ **3.600** mẫu + Steam News → `data/raw/steam/FINAL_steam_730_1172470_viet.parquet`.
 - [ ] **T7 02/01 (`C5-01`, hạn 22:00):** Cào bù tháng/game Steam mỏng mẫu theo báo cáo của Duy, gộp toàn bộ Nguồn 1 → `data/raw/steam/steam_all_8games_merged.parquet` + `data/raw/steam_news_all.parquet`.
-- [ ] Cập nhật `AI_prompting_log_07926003731_TruongTuanViet.md` trước 22:00 T7 `02/01/2027`.
+- [x] Cập nhật `AI_prompting_log_07926003731_TruongTuanViet.md` trước 22:00 T7 `02/01/2027`.
 
 ---
 
