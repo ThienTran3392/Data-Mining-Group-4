@@ -14,14 +14,14 @@ EXPECTED_COLS = [
     "text_raw", "raw_rating", "playtime_hours", "url"
 ]
 
-API_URL = "https://backend.metacritic.com/reviews/metacritic/user/games/{}/web"
+API_URL = "https://backend.metacritic.com/reviews/metacritic/user/games/{}/platform/pc/web"
 
 
 def sha256_hex(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def crawl_metacritic(slug, appid, game, target=300,
+def crawl_metacritic(slug, appid, game, target=1200,
                      start="2022-01-01",
                      end="2026-12-31",
                      sleep_sec=1.5):
@@ -53,6 +53,7 @@ def crawl_metacritic(slug, appid, game, target=300,
         }
 
         response = None
+        blocked = False
 
         for attempt in range(3):
             try:
@@ -62,6 +63,10 @@ def crawl_metacritic(slug, appid, game, target=300,
                     headers=headers,
                     timeout=(10, 25)
                 )
+
+                if response.status_code == 403:
+                    blocked = True
+                    break
 
                 if response.status_code in (429, 500, 502, 503):
                     time.sleep(5 * (attempt + 1))
@@ -74,6 +79,10 @@ def crawl_metacritic(slug, appid, game, target=300,
                 print("[WARNING]", error)
                 time.sleep(5 * (attempt + 1))
 
+        if blocked:
+            print(f"HTTP 403 tại offset={offset}: dừng, giữ lại dữ liệu đã lấy.")
+            break
+
         if response is None or response.status_code != 200:
             raise RuntimeError("Không truy cập được Metacritic API.")
 
@@ -81,11 +90,14 @@ def crawl_metacritic(slug, appid, game, target=300,
         reviews = result.get("items") or []
 
         if total is None:
-            total = int(result.get("totalResults", 0))
+            total = int(result.get("totalResults") or 0)
             print("Tổng review API:", total)
 
         if not reviews:
             break
+
+        if offset == 0:
+            print("MẪU:", reviews[0])
 
         for item in reviews:
 
@@ -95,7 +107,7 @@ def crawl_metacritic(slug, appid, game, target=300,
             )
 
             # Chỉ lấy review PC
-            if platform.casefold() != "pc":
+            if platform and platform.casefold() != "pc":
                 continue
 
             review_id = str(item.get("id", "")).strip()
@@ -157,7 +169,7 @@ def crawl_metacritic(slug, appid, game, target=300,
                 break
 
         print(
-            f"Đã đọc {min(offset + len(reviews), total)}/{total} | "
+            f"Đã đọc {offset + len(reviews)}/{total} | "
             f"PC hợp lệ: {len(rows)}"
         )
 
@@ -166,7 +178,7 @@ def crawl_metacritic(slug, appid, game, target=300,
 
         offset += len(reviews)
 
-        if offset >= total:
+        if total and offset >= total:
             break
 
         time.sleep(sleep_sec)
@@ -214,6 +226,7 @@ def main():
         subset=["record_id"]
     )
 
+    df = df[~df["text_raw"].str.lower().duplicated()]
     df = df[EXPECTED_COLS]
 
     df.to_parquet(output, index=False)
@@ -226,4 +239,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
